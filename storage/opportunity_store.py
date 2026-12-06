@@ -107,6 +107,7 @@ class OpportunityStore:
                     attempted_at TEXT DEFAULT '',
                     response_at TEXT DEFAULT '',
                     notes TEXT DEFAULT '',
+                    warm_lead_score REAL DEFAULT 0.0,
                     created_at TEXT DEFAULT '',
                     updated_at TEXT DEFAULT '',
                     FOREIGN KEY (opportunity_id) REFERENCES opportunities(id)
@@ -118,6 +119,12 @@ class OpportunityStore:
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_opp_sps ON opportunities(sps DESC)"
             )
+            try:
+                conn.execute(
+                    "ALTER TABLE outreach_attempts ADD COLUMN warm_lead_score REAL DEFAULT 0.0"
+                )
+            except sqlite3.OperationalError:
+                pass
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_opp_track ON opportunities(track)"
             )
