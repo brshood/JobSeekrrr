@@ -12,7 +12,7 @@ Migration requires shell execution which is blocked in non-interactive mode. Use
 
 ## Task 004
 
-**status: PENDING**
+**status: DONE**
 
 ### Goal
 Add a `warm_lead_score` field to the outreach table in `storage/opportunity_store.py` and expose it in `engine/warm_lead.py`.
@@ -30,6 +30,7 @@ Add a `warm_lead_score` field to the outreach table in `storage/opportunity_stor
 3. Do NOT modify any other files.
 
 ### Report
-List the exact lines changed in each file, then set status to DONE.
+- `storage/opportunity_store.py`: line 110 — added `warm_lead_score REAL DEFAULT 0.0` to `outreach_attempts` CREATE; lines 115–120 — `_init_db` migration via `ALTER TABLE ... ADD COLUMN` in try/except.
+- `engine/warm_lead.py`: no changes required — `enrich_contact_warmth` (lines 66–70) already sets `warm_lead_score` via `compute_warm_lead_score` (float clamped 0–100).
 
 ---
