@@ -63,12 +63,38 @@ def compute_warm_lead_score(contact: dict, profile: str = "") -> float:
     return min(100.0, max(0.0, round(score, 1)))
 
 
+def _clamp_warm_lead_score(value: float) -> float:
+    return float(min(100.0, max(0.0, value)))
+
+
 def enrich_contact_warmth(contact: dict, profile: str = "") -> dict:
     """Attach warm_lead_score to a contact dict."""
     contact = dict(contact)
-    score = compute_warm_lead_score(contact, profile)
-    contact["warm_lead_score"] = float(min(100.0, max(0.0, score)))
+    contact["warm_lead_score"] = _clamp_warm_lead_score(
+        compute_warm_lead_score(contact, profile)
+    )
     return contact
+
+
+def enrich_outreach_warmth(
+    attempt: dict, contact: Optional[dict] = None, profile: str = ""
+) -> dict:
+    """Attach warm_lead_score (0–100 float) to an outreach attempt dict."""
+    attempt = dict(attempt)
+    if contact is not None:
+        attempt["warm_lead_score"] = enrich_contact_warmth(contact, profile)[
+            "warm_lead_score"
+        ]
+    elif attempt.get("warm_lead_score") is not None:
+        try:
+            attempt["warm_lead_score"] = _clamp_warm_lead_score(
+                float(attempt["warm_lead_score"])
+            )
+        except (TypeError, ValueError):
+            attempt["warm_lead_score"] = 0.0
+    else:
+        attempt["warm_lead_score"] = 0.0
+    return attempt
 
 
 def best_contact_for_job(contacts: list[dict], profile: str = "") -> Optional[dict]:
