@@ -109,6 +109,7 @@ class OpportunityStore:
                     notes TEXT DEFAULT '',
                     warm_lead_score REAL DEFAULT 0.0,
                     created_at TEXT DEFAULT '',
+                    warm_lead_score REAL DEFAULT 0.0,
                     updated_at TEXT DEFAULT '',
                     FOREIGN KEY (opportunity_id) REFERENCES opportunities(id)
                 )
